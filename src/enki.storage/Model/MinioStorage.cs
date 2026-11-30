@@ -33,7 +33,9 @@ namespace enki.storage.Model
             // Issue relatando caso: https://github.com/minio/minio-js/issues/619
             // Notar que exemplo de connect no GitHub do Minio.DotNet não inclui region no construtor, mas apresenta nas chamadas de bucket.
             // Devido a estes pontos, não é efetuada a verificação MustConnectToRegion() da interface de configuração.
-            _minioClient = new MinioClient().WithEndpoint(ServerConfig.EndPoint).WithCredentials(ServerConfig.AccessKey, ServerConfig.SecretKey).Build();
+            // WithSSL define o esquema das URLs pré-assinadas: sem ele toda assinatura sai como http,
+            // e o navegador bloqueia o recurso como conteúdo misto numa aplicação servida em https.
+            _minioClient = new MinioClient().WithEndpoint(ServerConfig.EndPoint).WithCredentials(ServerConfig.AccessKey, ServerConfig.SecretKey).WithSSL(ServerConfig.Secure).Build();
         }
 
         /// <summary>
